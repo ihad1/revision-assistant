@@ -169,7 +169,7 @@ public class ChatServiceImpl implements ChatService {
     public void deleteSession(Long sessionId) {
         log.info("deleteSession sessionId={}", sessionId);
         requireSession(sessionId);
-        qaMessageMapper.delete(new QueryWrapper<QaMessage>().eq("session_id", sessionId));
+        qaMessageMapper.deleteBySession(sessionId);
         qaSessionMapper.deleteById(sessionId);
     }
 

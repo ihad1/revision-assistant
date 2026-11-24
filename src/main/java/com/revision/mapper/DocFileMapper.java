@@ -2,6 +2,7 @@ package com.revision.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.revision.pojo.entity.DocFile;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -40,5 +41,8 @@ public interface DocFileMapper extends BaseMapper<DocFile> {
 
     @Update("UPDATE doc_file SET status = 'FAILED', error_msg = #{errorMsg} WHERE id = #{id}")
     int markFailed(@Param("id") Long id, @Param("errorMsg") String errorMsg);
+
+    @Delete("DELETE FROM doc_file WHERE course_id = #{courseId}")
+    int deleteByCourse(@Param("courseId") Long courseId);
 
 }

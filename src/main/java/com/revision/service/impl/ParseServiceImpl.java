@@ -99,6 +99,13 @@ public class ParseServiceImpl implements ParseService {
                 chunkMapper.batchInsert(batch);
             }
 
+            if (docFileMapper.selectById(fileId) == null) {
+                log.info("parseFile aborted, file deleted during parse fileId={}", fileId);
+                chunkMapper.deleteByFile(fileId);
+                indexService.evict(file.getCourseId());
+                return;
+            }
+
             docFileMapper.updateChunkCount(fileId, total, 100);
             docFileMapper.updateProgress(fileId, "SUCCESS", 100, "完成");
             indexService.evict(file.getCourseId());

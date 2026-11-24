@@ -2,7 +2,12 @@ package com.revision.service.impl;
 
 import com.revision.common.BizException;
 import com.revision.common.ErrorCode;
+import com.revision.config.AppProperties;
+import com.revision.mapper.ChunkMapper;
 import com.revision.mapper.CourseMapper;
+import com.revision.mapper.DocFileMapper;
+import com.revision.mapper.QaMessageMapper;
+import com.revision.mapper.QaSessionMapper;
 import com.revision.pojo.dto.CreateCourseDTO;
 import com.revision.pojo.dto.UpdateCourseDTO;
 import com.revision.pojo.entity.Course;
@@ -13,18 +18,40 @@ import com.revision.service.IndexService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
 public class CourseServiceImpl implements CourseService {
 
     private final CourseMapper courseMapper;
+    private final DocFileMapper docFileMapper;
+    private final ChunkMapper chunkMapper;
+    private final QaSessionMapper qaSessionMapper;
+    private final QaMessageMapper qaMessageMapper;
     private final IndexService indexService;
+    private final AppProperties appProperties;
 
-    public CourseServiceImpl(CourseMapper courseMapper, IndexService indexService) {
+    public CourseServiceImpl(CourseMapper courseMapper,
+                             DocFileMapper docFileMapper,
+                             ChunkMapper chunkMapper,
+                             QaSessionMapper qaSessionMapper,
+                             QaMessageMapper qaMessageMapper,
+                             IndexService indexService,
+                             AppProperties appProperties) {
         this.courseMapper = courseMapper;
+        this.docFileMapper = docFileMapper;
+        this.chunkMapper = chunkMapper;
+        this.qaSessionMapper = qaSessionMapper;
+        this.qaMessageMapper = qaMessageMapper;
         this.indexService = indexService;
+        this.appProperties = appProperties;
     }
 
     @Override
@@ -72,8 +99,31 @@ public class CourseServiceImpl implements CourseService {
     public void delete(Long id) {
         log.info("deleteCourse id={}", id);
         requireCourse(id);
+        qaMessageMapper.deleteByCourse(id);
+        qaSessionMapper.deleteByCourse(id);
+        chunkMapper.deleteByCourse(id);
+        docFileMapper.deleteByCourse(id);
         courseMapper.deleteById(id);
         indexService.evict(id);
+        deleteCourseDir(id);
+    }
+
+    private void deleteCourseDir(Long courseId) {
+        Path dir = Paths.get(appProperties.getUploadDir(), String.valueOf(courseId));
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    log.warn("delete course path failed path={}", path, e);
+                }
+            });
+        } catch (IOException e) {
+            log.warn("delete course dir failed courseId={}", courseId, e);
+        }
     }
 
     private Course requireCourse(Long id) {

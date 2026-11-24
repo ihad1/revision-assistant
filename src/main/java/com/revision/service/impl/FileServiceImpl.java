@@ -3,6 +3,7 @@ package com.revision.service.impl;
 import com.revision.common.BizException;
 import com.revision.common.ErrorCode;
 import com.revision.config.AppProperties;
+import com.revision.mapper.ChunkMapper;
 import com.revision.mapper.CourseMapper;
 import com.revision.mapper.DocFileMapper;
 import com.revision.pojo.entity.Course;
@@ -37,15 +38,17 @@ public class FileServiceImpl implements FileService {
     private static final byte[] PPTX_MAGIC = {0x50, 0x4B, 0x03, 0x04};
 
     private final DocFileMapper docFileMapper;
+    private final ChunkMapper chunkMapper;
     private final CourseMapper courseMapper;
     private final AppProperties appProperties;
     private final ParseService parseService;
     private final IndexService indexService;
 
-    public FileServiceImpl(DocFileMapper docFileMapper, CourseMapper courseMapper,
-                           AppProperties appProperties, ParseService parseService,
-                           IndexService indexService) {
+    public FileServiceImpl(DocFileMapper docFileMapper, ChunkMapper chunkMapper,
+                           CourseMapper courseMapper, AppProperties appProperties,
+                           ParseService parseService, IndexService indexService) {
         this.docFileMapper = docFileMapper;
+        this.chunkMapper = chunkMapper;
         this.courseMapper = courseMapper;
         this.appProperties = appProperties;
         this.parseService = parseService;
@@ -142,6 +145,7 @@ public class FileServiceImpl implements FileService {
     public void delete(Long fileId) {
         log.info("deleteFile fileId={}", fileId);
         DocFile doc = requireFile(fileId);
+        chunkMapper.deleteByFile(fileId);
         docFileMapper.deleteById(fileId);
         indexService.evict(doc.getCourseId());
         Path path = Paths.get(appProperties.getUploadDir(),
