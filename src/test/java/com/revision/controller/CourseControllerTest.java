@@ -149,4 +149,27 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$.code").value(2001));
     }
 
+    @Test
+    void malformedJson_returnsParamError() throws Exception {
+        mockMvc.perform(post("/api/courses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{not-valid-json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1001));
+    }
+
+    @Test
+    void nonNumericId_returnsParamError() throws Exception {
+        mockMvc.perform(get("/api/courses/abc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1001));
+    }
+
+    @Test
+    void unknownRoute_returns2001() throws Exception {
+        mockMvc.perform(get("/api/not-exists"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(2001));
+    }
+
 }
