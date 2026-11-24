@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -215,7 +216,9 @@ class ChatControllerTest {
 
         assertThat(hasEvent(body, "refused")).isTrue();
         assertThat(hasEvent(body, "done")).isTrue();
-        assertThat(body).contains("\"reason\":\"NOT_FOUND\"");
+        assertThat(body).contains("\"reason\":\"NO_FILE\"");
+        assertThat(body).contains("还没有可用的课件");
+        assertThat(body).doesNotContain("\"reason\":\"NOT_FOUND\"");
 
         QaSession session = onlySession(courseId);
         List<QaMessage> messages = messagesOf(session.getId());
@@ -339,8 +342,13 @@ class ChatControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].id").isNumber())
+                .andExpect(jsonPath("$.data[0].sessionId").value(session.getId()))
                 .andExpect(jsonPath("$.data[0].role").value("user"))
                 .andExpect(jsonPath("$.data[0].content").value("消息列表问题"))
+                .andExpect(jsonPath("$.data[0].citations").value(nullValue()))
+                .andExpect(jsonPath("$.data[0].bestScore").value(nullValue()))
+                .andExpect(jsonPath("$.data[1].sessionId").value(session.getId()))
                 .andExpect(jsonPath("$.data[1].role").value("assistant"))
                 .andExpect(jsonPath("$.data[1].content").value("答案【片段1】"))
                 .andExpect(jsonPath("$.data[1].bestScore").value(0.91))

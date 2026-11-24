@@ -9,6 +9,7 @@ import java.util.List;
 public class QaMessageVO {
 
     private Long id;
+    private Long sessionId;
     private String role;
     private String content;
     private List<CitationVO> citations;

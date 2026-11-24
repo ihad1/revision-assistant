@@ -45,6 +45,7 @@ public class ChatServiceImpl implements ChatService {
             禁止用你自己的知识补充。
             回答末尾用【片段N】标注你依据的片段。""";
     private static final String REFUSED_MESSAGE = "课件中没有找到相关内容。";
+    private static final String NO_FILE_MESSAGE = "还没有可用的课件，请先上传课件";
     private static final String ERROR_MESSAGE = "模型调用失败，请稍后重试";
     private static final Pattern CITATION_PATTERN = Pattern.compile("【片段(\\d+)】");
     private static final int TITLE_LENGTH = 20;
@@ -102,14 +103,14 @@ public class ChatServiceImpl implements ChatService {
                 result = retrievalService.retrieve(courseId, question);
             } catch (BizException e) {
                 if (e.getCode() == ErrorCode.NO_AVAILABLE_FILE.getCode()) {
-                    refuse(emitter, session.getId(), 0.0);
+                    refuse(emitter, session.getId(), 0.0, "NO_FILE", NO_FILE_MESSAGE);
                     return;
                 }
                 throw e;
             }
             if (result.isEmpty()) {
                 log.info("chat refused sessionId={}, bestScore={}", session.getId(), result.bestScore());
-                refuse(emitter, session.getId(), result.bestScore());
+                refuse(emitter, session.getId(), result.bestScore(), "NOT_FOUND", REFUSED_MESSAGE);
                 return;
             }
 
@@ -173,10 +174,11 @@ public class ChatServiceImpl implements ChatService {
         qaSessionMapper.deleteById(sessionId);
     }
 
-    private void refuse(SseEmitter emitter, Long sessionId, double bestScore) {
+    private void refuse(SseEmitter emitter, Long sessionId, double bestScore,
+                        String reason, String message) {
         send(emitter, "refused", Map.of(
-                "reason", "NOT_FOUND",
-                "message", REFUSED_MESSAGE,
+                "reason", reason,
+                "message", message,
                 "bestScore", bestScore));
         saveMessage(sessionId, "assistant", REFUSED_MESSAGE, "[]", bestScore);
         send(emitter, "done", Map.of());
@@ -259,6 +261,7 @@ public class ChatServiceImpl implements ChatService {
     private QaMessageVO toVO(QaMessage message) {
         QaMessageVO vo = new QaMessageVO();
         vo.setId(message.getId());
+        vo.setSessionId(message.getSessionId());
         vo.setRole(message.getRole());
         vo.setContent(message.getContent());
         vo.setCitations(parseCitations(message.getCitations()));
@@ -269,14 +272,14 @@ public class ChatServiceImpl implements ChatService {
 
     private List<CitationVO> parseCitations(String json) {
         if (json == null || json.isBlank()) {
-            return List.of();
+            return null;
         }
         try {
             return objectMapper.readValue(json, new TypeReference<List<CitationVO>>() {
             });
         } catch (IOException e) {
             log.warn("parse citations failed", e);
-            return List.of();
+            return null;
         }
     }
 

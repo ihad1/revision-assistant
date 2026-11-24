@@ -253,10 +253,11 @@ class FileControllerTest {
     }
 
     @Test
-    void content_notFound_returns2001() throws Exception {
+    void content_notFound_returns404PlainText() throws Exception {
         mockMvc.perform(get("/api/files/99999999/content"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(2001));
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
+                .andExpect(content().string("文件不存在"));
     }
 
     @Test

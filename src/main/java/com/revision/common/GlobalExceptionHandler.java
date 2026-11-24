@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public Result<Void> handleMaxUpload(MaxUploadSizeExceededException e) {
-        return Result.fail(ErrorCode.FILE_TOO_LARGE, "文件过大");
+        return Result.fail(ErrorCode.FILE_TOO_LARGE, "文件超过 30MB 限制");
     }
 
     @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
