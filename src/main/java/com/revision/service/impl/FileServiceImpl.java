@@ -11,6 +11,7 @@ import com.revision.pojo.vo.DocFileVO;
 import com.revision.pojo.vo.FileContentVO;
 import com.revision.pojo.vo.FileStatusVO;
 import com.revision.service.FileService;
+import com.revision.service.ParseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,11 +38,14 @@ public class FileServiceImpl implements FileService {
     private final DocFileMapper docFileMapper;
     private final CourseMapper courseMapper;
     private final AppProperties appProperties;
+    private final ParseService parseService;
 
-    public FileServiceImpl(DocFileMapper docFileMapper, CourseMapper courseMapper, AppProperties appProperties) {
+    public FileServiceImpl(DocFileMapper docFileMapper, CourseMapper courseMapper,
+                           AppProperties appProperties, ParseService parseService) {
         this.docFileMapper = docFileMapper;
         this.courseMapper = courseMapper;
         this.appProperties = appProperties;
+        this.parseService = parseService;
     }
 
     @Override
@@ -101,6 +105,7 @@ public class FileServiceImpl implements FileService {
             throw e;
         }
         log.info("uploadFile saved id={}, storedName={}", doc.getId(), storedName);
+        parseService.parse(doc.getId());
         return toVO(docFileMapper.selectById(doc.getId()));
     }
 

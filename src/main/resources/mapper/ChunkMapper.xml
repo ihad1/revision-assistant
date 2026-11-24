@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.revision.mapper.ChunkMapper">
+
+    <insert id="batchInsert">
+        INSERT INTO chunk (course_id, file_id, page_no, seq, content, char_count, embedding, dim)
+        VALUES
+        <foreach collection="list" item="c" separator=",">
+            (#{c.courseId}, #{c.fileId}, #{c.pageNo}, #{c.seq},
+             #{c.content}, #{c.charCount}, #{c.embedding}, #{c.dim})
+        </foreach>
+    </insert>
+
+</mapper>
