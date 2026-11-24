@@ -24,7 +24,7 @@ class HealthControllerTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.db").value("ok"))
                 .andExpect(jsonPath("$.data.tables").value(5))
-                .andExpect(jsonPath("$.data.model").value("not_ready"));
+                .andExpect(jsonPath("$.data.model").value("ok"));
     }
 
 }

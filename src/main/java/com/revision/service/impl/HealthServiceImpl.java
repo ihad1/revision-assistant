@@ -2,6 +2,7 @@ package com.revision.service.impl;
 
 import com.revision.mapper.HealthMapper;
 import com.revision.pojo.vo.HealthVO;
+import com.revision.service.EmbeddingService;
 import com.revision.service.HealthService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -11,9 +12,11 @@ import org.springframework.stereotype.Service;
 public class HealthServiceImpl implements HealthService {
 
     private final HealthMapper healthMapper;
+    private final EmbeddingService embeddingService;
 
-    public HealthServiceImpl(HealthMapper healthMapper) {
+    public HealthServiceImpl(HealthMapper healthMapper, EmbeddingService embeddingService) {
         this.healthMapper = healthMapper;
+        this.embeddingService = embeddingService;
     }
 
     @Override
@@ -28,7 +31,7 @@ public class HealthServiceImpl implements HealthService {
             vo.setTables(0);
             vo.setDb("fail");
         }
-        vo.setModel("not_ready");
+        vo.setModel(embeddingService.isAvailable() ? "ok" : "fail");
         return vo;
     }
 

@@ -24,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {
         "app.upload-dir=target/test-uploads-limit",
+        "app.model-dir=target/no-model",
         "app.limits.max-file-size=1024",
         "app.limits.max-files-per-course=3",
         "app.limits.max-total-size-per-course=1500"
