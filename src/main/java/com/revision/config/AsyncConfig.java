@@ -13,11 +13,20 @@ public class AsyncConfig {
 
     @Bean("parseExecutor")
     public ThreadPoolTaskExecutor parseExecutor() {
+        return buildExecutor("parse-");
+    }
+
+    @Bean("chatExecutor")
+    public ThreadPoolTaskExecutor chatExecutor() {
+        return buildExecutor("chat-");
+    }
+
+    private ThreadPoolTaskExecutor buildExecutor(String threadNamePrefix) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(2);
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(50);
-        executor.setThreadNamePrefix("parse-");
+        executor.setThreadNamePrefix(threadNamePrefix);
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         return executor;
