@@ -9,10 +9,12 @@ import com.revision.pojo.entity.Course;
 import com.revision.pojo.vo.CourseDetailVO;
 import com.revision.pojo.vo.CourseVO;
 import com.revision.service.CourseService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class CourseServiceImpl implements CourseService {
 
@@ -24,6 +26,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseVO create(CreateCourseDTO dto) {
+        log.info("createCourse name={}", dto.getName());
         Course course = new Course();
         course.setName(dto.getName());
         course.setExamDate(dto.getExamDate());
@@ -33,6 +36,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<CourseVO> list() {
+        log.info("listCourses");
         return courseMapper.selectAllOrderByCreated().stream()
                 .map(this::toVO)
                 .toList();
@@ -40,16 +44,21 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseDetailVO detail(Long id) {
-        return toDetailVO(requireCourse(id));
+        log.info("getCourseDetail id={}", id);
+        CourseDetailVO vo = new CourseDetailVO();
+        fill(vo, requireCourse(id));
+        return vo;
     }
 
     @Override
     public CourseVO update(Long id, UpdateCourseDTO dto) {
+        log.info("updateCourse id={}, namePresent={}, examDatePresent={}",
+                id, dto.isNamePresent(), dto.isExamDatePresent());
         Course course = requireCourse(id);
-        if (dto.getName() != null) {
+        if (dto.isNamePresent()) {
             course.setName(dto.getName());
         }
-        if (dto.getExamDate() != null) {
+        if (dto.isExamDatePresent()) {
             course.setExamDate(dto.getExamDate());
         }
         courseMapper.updateById(course);
@@ -58,6 +67,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public void delete(Long id) {
+        log.info("deleteCourse id={}", id);
         requireCourse(id);
         courseMapper.deleteById(id);
     }
@@ -72,26 +82,20 @@ public class CourseServiceImpl implements CourseService {
 
     private CourseVO toVO(Course course) {
         CourseVO vo = new CourseVO();
-        vo.setId(course.getId());
-        vo.setName(course.getName());
-        vo.setExamDate(course.getExamDate());
-        vo.setFileCount(courseMapper.countFiles(course.getId()));
-        vo.setChunkCount(courseMapper.countChunks(course.getId()));
-        vo.setCreatedAt(course.getCreatedAt());
+        fill(vo, course);
         return vo;
     }
 
-    private CourseDetailVO toDetailVO(Course course) {
-        CourseDetailVO vo = new CourseDetailVO();
+    private void fill(CourseVO vo, Course course) {
         vo.setId(course.getId());
         vo.setName(course.getName());
         vo.setExamDate(course.getExamDate());
         vo.setFileCount(courseMapper.countFiles(course.getId()));
+        vo.setSuccessFileCount(courseMapper.countSuccessFiles(course.getId()));
         vo.setChunkCount(courseMapper.countChunks(course.getId()));
         vo.setSessionCount(courseMapper.countSessions(course.getId()));
         vo.setCreatedAt(course.getCreatedAt());
         vo.setUpdatedAt(course.getUpdatedAt());
-        return vo;
     }
 
 }

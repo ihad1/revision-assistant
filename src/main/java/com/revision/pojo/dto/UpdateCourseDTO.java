@@ -1,5 +1,7 @@
 package com.revision.pojo.dto;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -12,5 +14,25 @@ public class UpdateCourseDTO {
     private String name;
 
     private LocalDate examDate;
+
+    private boolean namePresent;
+    private boolean examDatePresent;
+
+    @JsonSetter("name")
+    public void setName(String name) {
+        this.name = name;
+        this.namePresent = true;
+    }
+
+    @JsonSetter("examDate")
+    public void setExamDate(LocalDate examDate) {
+        this.examDate = examDate;
+        this.examDatePresent = true;
+    }
+
+    @AssertTrue(message = "课程名称不能为 null")
+    public boolean isNamePresentValid() {
+        return !namePresent || name != null;
+    }
 
 }

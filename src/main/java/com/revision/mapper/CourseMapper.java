@@ -17,6 +17,9 @@ public interface CourseMapper extends BaseMapper<Course> {
     @Select("SELECT COUNT(*) FROM doc_file WHERE course_id = #{courseId}")
     int countFiles(@Param("courseId") Long courseId);
 
+    @Select("SELECT COUNT(*) FROM doc_file WHERE course_id = #{courseId} AND status = 'SUCCESS'")
+    int countSuccessFiles(@Param("courseId") Long courseId);
+
     @Select("SELECT COUNT(*) FROM chunk WHERE course_id = #{courseId}")
     int countChunks(@Param("courseId") Long courseId);
 

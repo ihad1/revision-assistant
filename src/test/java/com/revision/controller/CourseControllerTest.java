@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,8 +56,11 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$.data.name").value("离散数学"))
                 .andExpect(jsonPath("$.data.examDate").value("2026-01-10"))
                 .andExpect(jsonPath("$.data.fileCount").value(0))
+                .andExpect(jsonPath("$.data.successFileCount").value(0))
                 .andExpect(jsonPath("$.data.chunkCount").value(0))
-                .andExpect(jsonPath("$.data.createdAt").exists());
+                .andExpect(jsonPath("$.data.sessionCount").value(0))
+                .andExpect(jsonPath("$.data.createdAt").exists())
+                .andExpect(jsonPath("$.data.updatedAt").exists());
     }
 
     @Test
@@ -88,6 +92,7 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$.data.name").value("概率论"))
                 .andExpect(jsonPath("$.data.examDate").value("2026-02-01"))
                 .andExpect(jsonPath("$.data.fileCount").value(0))
+                .andExpect(jsonPath("$.data.successFileCount").value(0))
                 .andExpect(jsonPath("$.data.chunkCount").value(0))
                 .andExpect(jsonPath("$.data.sessionCount").value(0))
                 .andExpect(jsonPath("$.data.updatedAt").exists());
@@ -110,6 +115,28 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.name").value("数据结构与算法"))
                 .andExpect(jsonPath("$.data.examDate").value("2026-03-01"));
+    }
+
+    @Test
+    void update_clearsExamDateWhenNullProvided() throws Exception {
+        long id = createCourse("物理", "2026-05-01");
+        mockMvc.perform(put("/api/courses/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"examDate\":null}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.examDate").value(nullValue()))
+                .andExpect(jsonPath("$.data.name").value("物理"));
+    }
+
+    @Test
+    void update_nullName_returnsParamError() throws Exception {
+        long id = createCourse("化学", null);
+        mockMvc.perform(put("/api/courses/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":null}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1001));
     }
 
     @Test

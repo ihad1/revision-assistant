@@ -3,8 +3,10 @@ package com.revision.service.impl;
 import com.revision.mapper.HealthMapper;
 import com.revision.pojo.vo.HealthVO;
 import com.revision.service.HealthService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class HealthServiceImpl implements HealthService {
 
@@ -16,6 +18,7 @@ public class HealthServiceImpl implements HealthService {
 
     @Override
     public HealthVO health() {
+        log.info("healthCheck");
         HealthVO vo = new HealthVO();
         try {
             vo.setTables(healthMapper.countTables());

@@ -12,7 +12,10 @@ public class CourseVO {
     private String name;
     private LocalDate examDate;
     private Integer fileCount;
+    private Integer successFileCount;
     private Integer chunkCount;
+    private Integer sessionCount;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
 }
