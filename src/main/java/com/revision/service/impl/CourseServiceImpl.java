@@ -9,6 +9,7 @@ import com.revision.pojo.entity.Course;
 import com.revision.pojo.vo.CourseDetailVO;
 import com.revision.pojo.vo.CourseVO;
 import com.revision.service.CourseService;
+import com.revision.service.IndexService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +20,11 @@ import java.util.List;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseMapper courseMapper;
+    private final IndexService indexService;
 
-    public CourseServiceImpl(CourseMapper courseMapper) {
+    public CourseServiceImpl(CourseMapper courseMapper, IndexService indexService) {
         this.courseMapper = courseMapper;
+        this.indexService = indexService;
     }
 
     @Override
@@ -70,6 +73,7 @@ public class CourseServiceImpl implements CourseService {
         log.info("deleteCourse id={}", id);
         requireCourse(id);
         courseMapper.deleteById(id);
+        indexService.evict(id);
     }
 
     private Course requireCourse(Long id) {

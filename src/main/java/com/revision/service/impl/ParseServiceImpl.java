@@ -9,6 +9,7 @@ import com.revision.mapper.DocFileMapper;
 import com.revision.pojo.entity.Chunk;
 import com.revision.pojo.entity.DocFile;
 import com.revision.service.EmbeddingService;
+import com.revision.service.IndexService;
 import com.revision.service.ParseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -31,6 +32,7 @@ public class ParseServiceImpl implements ParseService {
     private final DocumentParser documentParser;
     private final Chunker chunker;
     private final EmbeddingService embeddingService;
+    private final IndexService indexService;
     private final AppProperties appProperties;
 
     public ParseServiceImpl(DocFileMapper docFileMapper,
@@ -38,12 +40,14 @@ public class ParseServiceImpl implements ParseService {
                             DocumentParser documentParser,
                             Chunker chunker,
                             EmbeddingService embeddingService,
+                            IndexService indexService,
                             AppProperties appProperties) {
         this.docFileMapper = docFileMapper;
         this.chunkMapper = chunkMapper;
         this.documentParser = documentParser;
         this.chunker = chunker;
         this.embeddingService = embeddingService;
+        this.indexService = indexService;
         this.appProperties = appProperties;
     }
 
@@ -97,6 +101,7 @@ public class ParseServiceImpl implements ParseService {
 
             docFileMapper.updateChunkCount(fileId, total, 100);
             docFileMapper.updateProgress(fileId, "SUCCESS", 100, "完成");
+            indexService.evict(file.getCourseId());
             log.info("parseFile success fileId={}, pages={}, emptyPages={}, chunks={}",
                     fileId, pageCount, emptyPages, total);
         } catch (Exception e) {

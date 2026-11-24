@@ -11,6 +11,7 @@ import com.revision.pojo.vo.DocFileVO;
 import com.revision.pojo.vo.FileContentVO;
 import com.revision.pojo.vo.FileStatusVO;
 import com.revision.service.FileService;
+import com.revision.service.IndexService;
 import com.revision.service.ParseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,13 +40,16 @@ public class FileServiceImpl implements FileService {
     private final CourseMapper courseMapper;
     private final AppProperties appProperties;
     private final ParseService parseService;
+    private final IndexService indexService;
 
     public FileServiceImpl(DocFileMapper docFileMapper, CourseMapper courseMapper,
-                           AppProperties appProperties, ParseService parseService) {
+                           AppProperties appProperties, ParseService parseService,
+                           IndexService indexService) {
         this.docFileMapper = docFileMapper;
         this.courseMapper = courseMapper;
         this.appProperties = appProperties;
         this.parseService = parseService;
+        this.indexService = indexService;
     }
 
     @Override
@@ -139,6 +143,7 @@ public class FileServiceImpl implements FileService {
         log.info("deleteFile fileId={}", fileId);
         DocFile doc = requireFile(fileId);
         docFileMapper.deleteById(fileId);
+        indexService.evict(doc.getCourseId());
         Path path = Paths.get(appProperties.getUploadDir(),
                 String.valueOf(doc.getCourseId()), doc.getStoredName());
         deleteQuietly(path);
